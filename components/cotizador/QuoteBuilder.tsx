@@ -300,7 +300,7 @@ export function QuoteBuilder({ canManageQuotes, canManageClients, clients, opera
           <Field
             label="Descuento directo"
             htmlFor="discount"
-            hint={`Maximo: ${formatCurrency(totals.subtotalConIva)}`}
+            hint={`Máximo: ${formatCurrency(totals.subtotalConIva)}`}
           >
             <Input
               id="discount"

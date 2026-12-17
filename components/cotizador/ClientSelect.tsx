@@ -1,10 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { Field, Select } from '@/components/ui/Field';
 import { ClientFormModal } from './ClientFormModal';
+import { mergeClients } from '@/lib/clients';
 import type { Client } from '@/lib/types/database';
 
 interface ClientSelectProps {
@@ -16,7 +17,16 @@ interface ClientSelectProps {
 
 export function ClientSelect({ clients, value, onChange, canManageClients }: ClientSelectProps) {
   const [modalOpen, setModalOpen] = useState(false);
-  const selected = clients.find((client) => client.id === value) ?? null;
+  // Clientes creadados desde el modal: se muestran de inmediato mientras el
+  // router.refresh() incorpora la lista actualizada del servidor.
+  const [createdClients, setCreatedClients] = useState<Client[]>([]);
+  const options = useMemo(() => mergeClients(clients, createdClients), [clients, createdClients]);
+  const selected = options.find((client) => client.id === value) ?? null;
+
+  function handleCreated(client: Client) {
+    setCreatedClients((previous) => [...previous, client]);
+    onChange(client.id);
+  }
 
   return (
     <div className="space-y-2">
@@ -28,7 +38,7 @@ export function ClientSelect({ clients, value, onChange, canManageClients }: Cli
             onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
           >
             <option value="">Seleccione un cliente...</option>
-            {clients.map((client) => (
+            {options.map((client) => (
               <option key={client.id} value={client.id}>
                 {client.name}
               </option>
@@ -55,7 +65,7 @@ export function ClientSelect({ clients, value, onChange, canManageClients }: Cli
         </p>
       ) : null}
 
-      <ClientFormModal open={modalOpen} onClose={() => setModalOpen(false)} onCreated={(client) => onChange(client.id)} />
+      <ClientFormModal open={modalOpen} onClose={() => setModalOpen(false)} onCreated={handleCreated} />
     </div>
   );
 }

@@ -3,9 +3,14 @@
 La aplicacion se construye y verifica (`tsc`, `test`, `lint`, `build`) sin conexion,
 pero para funcionar en runtime necesita un proyecto Supabase. Siga estos pasos.
 
-## 1. Crear el proyecto
+## 1. Crear el proyecto y obtener las credenciales
 1. Cree un proyecto en https://supabase.com (Plan gratuito es suficiente).
-2. En **Project Settings > API** guarde la `Project URL` y la `anon key`.
+2. Abra el proyecto y vaya a **Project Settings > API**.
+3. Copie **Project URL**. En **Project API keys**, use la clave `anon`/`public`
+   (en la interfaz actual puede aparecer como `Publishable key`, con prefijo
+   `sb_publishable_`). Ambas son claves públicas para usar en el navegador.
+4. No use ni comparta la clave `service_role` o una `Secret key`; omiten las
+   políticas RLS y no deben exponerse en una aplicación web.
 
 ## 2. Aplicar migraciones (SQL Editor, en este orden)
 1. `supabase/migrations/0001_schema.sql` - tablas, indices y contador de correlativos.
@@ -37,12 +42,17 @@ Ejecute `supabase/seed.sql`: 6 clientes, 12 productos y 3 ordenes de muestra
 (una CREADO, una EN_PROCESO con abonos y una COMPLETADA liquidada lista para cierre).
 
 ## 7. Variables de entorno
-Copie `.env.example` a `.env.local` en la raiz del proyecto y complete:
+En la raíz del proyecto, complete `.env.local` (o copie `.env.example` si aún no
+existe) con los datos del dashboard:
 
 ```
-NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon-o-publishable-key>
 ```
+
+`NEXT_PUBLIC_SUPABASE_ANON_KEY` acepta la clave pública `anon` o `Publishable key`.
+No pegue aquí `service_role` ni claves secretas. `.env.local` está excluido de Git.
+Después de cambiar estas variables, reinicie `npm run dev`.
 
 ## 8. Ejecutar
 
